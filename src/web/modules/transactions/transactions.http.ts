@@ -180,6 +180,7 @@ export async function show(req: Request, res: Response, next: NextFunction): Pro
       .catch(ifEntityNotFound(() => warnings.push(`Transaction was found but no service was found with corresponding gateway account ID (${transaction.gateway_account_id})`)))
     const relatedTransactions = []
     let stripeDashboardUri = ''
+    let adyenCustomerAreaUri = ''
 
     const checkTransactionExistsInConnector = async (type: TransactionType, id: string): Promise<boolean> => {
       switch (type) {
@@ -264,7 +265,10 @@ export async function show(req: Request, res: Response, next: NextFunction): Pro
         const messages = await Webhooks.webhooks.listMessages(webhook.external_id, {
           resource_id: transaction.transaction_id
         })
-        webhookMessages.push(...messages.results.map((webhookMessage) => ({ ...webhookMessage, webhook_id: webhook.external_id })))
+        webhookMessages.push(...messages.results.map((webhookMessage) => ({
+          ...webhookMessage,
+          webhook_id: webhook.external_id
+        })))
       }
     } catch (webhooksError) {
       logger.warn('Failed to fetch webhooks data for the payments page', webhooksError)
@@ -272,6 +276,12 @@ export async function show(req: Request, res: Response, next: NextFunction): Pro
 
     if (transaction.gateway_transaction_id && account?.payment_provider === 'stripe') {
       stripeDashboardUri = `https://dashboard.stripe.com/${transaction.live ? '' : 'test/'}payments/${transaction.gateway_transaction_id}`
+    }
+
+    if (transaction.gateway_transaction_id && account?.payment_provider === 'adyen') {
+      const adyenEnvironment = transaction.live ? 'live' : 'test'
+      const encodedPspReference = encodeURIComponent(transaction.gateway_transaction_id)
+      adyenCustomerAreaUri = `https://ca-${adyenEnvironment}.adyen.com/ca/ui/payments/payment-list/${encodedPspReference}/`
     }
 
     const renderKey = transaction.transaction_type
@@ -296,6 +306,7 @@ export async function show(req: Request, res: Response, next: NextFunction): Pro
           ...context,
           relatedTransactions,
           stripeDashboardUri,
+          adyenCustomerAreaUri,
           humanReadableSubscriptions: constants.webhooks.humanReadableSubscriptions,
           userJourneyDurationFriendly,
           isExpunged: !existsInConnector,
