@@ -169,6 +169,8 @@
           Worldpay order code
           {% elif transaction.payment_provider === "stripe" %}
           Stripe payment intent
+          {% elif transaction.payment_provider === "adyen" %}
+          PSP reference
           {% else %}
           Provider transaction
           {% endif %}
@@ -176,6 +178,8 @@
           <td class="govuk-table__cell payment__cell">
             {% if stripeDashboardUri %}
               <a class="govuk-link govuk-link--no-visited-state" target="_blank" rel="noopener noreferrer" href="{{ stripeDashboardUri }}">{{ transaction.gateway_transaction_id }}</a>
+            {% elif adyenCustomerAreaUri %}
+              <a class="govuk-link govuk-link--no-visited-state" target="_blank" rel="noopener noreferrer" href="{{ adyenCustomerAreaUri }}">{{ transaction.gateway_transaction_id }}</a>
             {% else %}
               {{ transaction.gateway_transaction_id }}
             {% endif %}

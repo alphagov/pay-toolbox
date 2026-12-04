@@ -8,6 +8,7 @@ export interface SearchResponse<T> {
 export enum PaymentProvider {
   Worldpay = 'worldpay',
   Stripe = 'stripe',
+  adyen = 'adyen',
   Smartpay = 'smartpay',
   Epdq = 'epdq',
   Sandbox = 'sandbox'
